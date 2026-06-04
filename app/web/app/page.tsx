@@ -161,7 +161,10 @@ export default function HomePage() {
             >
               <div className="flex flex-col gap-1 min-w-0 pr-4">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="font-medium text-gray-950 group-hover:text-blue-600 transition-colors truncate">
+                  <span
+                    title={m.title}
+                    className="font-medium text-gray-950 group-hover:text-blue-600 transition-colors truncate"
+                  >
                     {m.title}
                   </span>
                   {m.tags && m.tags.length > 0 && (

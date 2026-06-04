@@ -93,6 +93,7 @@ As the number of notes grows into the hundreds, a purely chronological list is n
   5. Updated frontend shared types and helpers.
   6. Updated frontend views: Home list layout (filter selector, tag badges, click-to-filter badge interaction), detail view (display tags), create/edit views (comma-separated tag text inputs and inline custom error banners).
   7. Created automated integration test suite in `app/api/tests/test-tags.js`.
+  8. Resolved hover tooltip missing issue by adding `title={m.title}` directly to the meeting title `span` element.
 - Files changed:
   - `app/api/prisma/schema.prisma`
   - `app/api/prisma/seed.ts`
@@ -113,13 +114,14 @@ As the number of notes grows into the hundreds, a purely chronological list is n
 - Checks run:
   - `docker compose exec api node tests/test-tags.js`
   - `docker compose exec api npm run build`
-  - `docker compose exec web npm run build`
+  - `docker compose run --rm web npm run build`
 - Manual smoke tests:
   - Selected tags from the dropdown; meeting list filtered properly.
   - Clicked on tag badges on list card; filter selection updated and filtered meeting list automatically.
   - Created a new meeting with tags `project-xyz, customer-test`; tags displayed on details page.
   - Edited meeting, modified tags, verified database updates.
   - Tested cancel actions on forms.
+  - Hovered over truncated title span and verified tooltip shows the full title.
 - Not verified:
   - Production DB migration paths (Prisma migrations were skipped in favor of db push).
 
@@ -135,6 +137,6 @@ As the number of notes grows into the hundreds, a purely chronological list is n
 
 - What the human decided: Approved the implementation plan to use a simple string array and comma-separated text fields for tags.
 - What AI did: Implemented all backend/frontend changes, wrote tests, ran builds and container restarts.
-- AI mistakes or corrections: None.
+- AI mistakes or corrections: Corrected a hover issue where tooltips were blocked on inner elements inside standard Links; resolved it by attaching `title={m.title}` directly to the title text span.
 - Reflection notes for final project reflection:
-  Implemented Tagging & Tag-based filtering. Stored tags as string arrays in Prisma/PostgreSQL, added tag dropdown filtering + interactive tag badge clicks on frontend, and added integration tests inside containers. Replaced native alert boxes with React UI error state styling.
+  Implemented Tagging & Tag-based filtering. Stored tags as string arrays in Prisma/PostgreSQL, added tag dropdown filtering + interactive tag badge clicks on frontend, and added integration tests inside containers. Replaced native alert boxes with React UI error state styling. Added direct tooltips to title elements to prevent hover interception issues.
