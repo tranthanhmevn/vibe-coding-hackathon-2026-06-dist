@@ -3,8 +3,22 @@ import { prisma } from '../lib/db'
 
 const router = Router()
 
-router.get('/', async (_req, res) => {
+router.get('/', async (req, res) => {
+  const { search } = req.query
+
+  let whereClause = {}
+  if (typeof search === 'string' && search.trim() !== '') {
+    const searchTerm = search.trim()
+    whereClause = {
+      OR: [
+        { title: { contains: searchTerm, mode: 'insensitive' } },
+        { body: { contains: searchTerm, mode: 'insensitive' } },
+      ],
+    }
+  }
+
   const meetings = await prisma.meeting.findMany({
+    where: whereClause,
     orderBy: { meetingDate: 'desc' },
   })
   res.json(meetings)

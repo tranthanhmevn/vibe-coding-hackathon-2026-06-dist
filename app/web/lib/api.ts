@@ -2,8 +2,12 @@ import type { Meeting } from './types'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'
 
-export async function fetchMeetings(): Promise<Meeting[]> {
-  const res = await fetch(`${API_URL}/api/meetings`, { cache: 'no-store' })
+export async function fetchMeetings(search?: string): Promise<Meeting[]> {
+  let url = `${API_URL}/api/meetings`
+  if (search) {
+    url += `?search=${encodeURIComponent(search)}`
+  }
+  const res = await fetch(url, { cache: 'no-store' })
   if (!res.ok) throw new Error('Failed to fetch meetings')
   return res.json()
 }
