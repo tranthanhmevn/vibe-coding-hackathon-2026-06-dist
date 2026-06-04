@@ -71,3 +71,36 @@ export function formatDate(isoString: string): string {
   const dd = String(date.getDate()).padStart(2, '0')
   return isNaN(date.getTime()) ? "" : yyyy + "-" + mm + "-" + dd
 }
+
+export function convertToMarkdown(meeting: {
+  title: string
+  body: string
+  meetingDate: string
+  tags?: string[]
+}): string {
+  const dateStr = formatDate(meeting.meetingDate)
+  let markdown = ''
+  
+  // Frontmatter
+  markdown += '---\n'
+  markdown += `title: ${JSON.stringify(meeting.title)}\n`
+  markdown += `date: ${dateStr}\n`
+  if (meeting.tags && meeting.tags.length > 0) {
+    markdown += `tags:\n`
+    meeting.tags.forEach((tag) => {
+      markdown += `  - ${tag}\n`
+    })
+  }
+  markdown += '---\n\n'
+  
+  // Body Content
+  markdown += `# ${meeting.title}\n\n`
+  markdown += `- **Date:** ${dateStr}\n`
+  if (meeting.tags && meeting.tags.length > 0) {
+    markdown += `- **Tags:** ${meeting.tags.map((t) => `#${t}`).join(' ')}\n`
+  }
+  markdown += '\n'
+  markdown += meeting.body.trim() + '\n'
+  
+  return markdown
+}
