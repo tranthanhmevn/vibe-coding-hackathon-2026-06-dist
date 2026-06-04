@@ -14,4 +14,14 @@ model Meeting {
   meetingDate DateTime
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  tags        Tag[]
 }
+
+model Tag {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  meetings  Meeting[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+

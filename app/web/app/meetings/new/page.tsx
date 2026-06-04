@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createMeeting } from '@/lib/api'
 
@@ -8,19 +8,82 @@ export default function NewMeetingPage() {
   const router = useRouter()
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
-  const [meetingDate, setMeetingDate] = useState(
-    new Date().toISOString().slice(0, 10)
-  )
+  const [meetingDate, setMeetingDate] = useState('')
+  const [tags, setTags] = useState<string[]>([])
+  const [tagInput, setTagInput] = useState('')
   const [submitting, setSubmitting] = useState(false)
+
+  // Initialize date on client mount to avoid hydration mismatch
+  useEffect(() => {
+    const date = new Date()
+    const year = date.getFullYear()
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    const day = String(date.getDate()).padStart(2, '0')
+    setMeetingDate(`${year}-${month}-${day}`)
+  }, [])
+
+  const handleTagInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value
+    if (val.endsWith(',')) {
+      const trimmed = val.slice(0, -1).trim()
+      if (trimmed && !tags.includes(trimmed)) {
+        setTags([...tags, trimmed])
+      }
+      setTagInput('')
+    } else {
+      setTagInput(val)
+    }
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      const trimmed = tagInput.trim()
+      if (trimmed && !tags.includes(trimmed)) {
+        setTags([...tags, trimmed])
+      }
+      setTagInput('')
+    }
+  }
+
+  const handleTagInputBlur = () => {
+    const trimmed = tagInput.trim()
+    if (trimmed && !tags.includes(trimmed)) {
+      setTags([...tags, trimmed])
+    }
+    setTagInput('')
+  }
+
+  const removeTag = (indexToRemove: number) => {
+    setTags(tags.filter((_, idx) => idx !== indexToRemove))
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (!meetingDate) {
+      alert('Please select a date')
+      return
+    }
     setSubmitting(true)
     try {
+      const parts = meetingDate.split('-')
+      const year = parseInt(parts[0], 10)
+      const month = parseInt(parts[1], 10)
+      const day = parseInt(parts[2], 10)
+      const localDate = new Date(year, month - 1, day)
+
+      // Ensure tag from tagInput is added if the user hits submit without blurring
+      let finalTags = [...tags]
+      const trimmedInput = tagInput.trim().replace(/,/g, '')
+      if (trimmedInput && !finalTags.includes(trimmedInput)) {
+        finalTags.push(trimmedInput)
+      }
+
       await createMeeting({
         title,
         body,
-        meetingDate: new Date(meetingDate).toISOString(),
+        meetingDate: localDate.toISOString(),
+        tags: finalTags,
       })
       router.push('/')
     } catch (err) {
@@ -32,40 +95,78 @@ export default function NewMeetingPage() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white rounded shadow p-6 space-y-4"
+      className="bg-white rounded shadow p-6 space-y-4 max-w-2xl mx-auto"
     >
-      <h1 className="text-2xl font-semibold">New Meeting</h1>
+      <h1 className="text-2xl font-semibold text-gray-800">New Meeting</h1>
+      
       <div>
-        <label className="block text-sm font-medium mb-1">Title</label>
+        <label className="block text-sm font-medium mb-1 text-gray-700">Title</label>
         <input
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className="w-full border rounded px-3 py-2"
+          required
+          className="w-full border rounded px-3 py-2 text-gray-900 bg-white"
         />
       </div>
+
       <div>
-        <label className="block text-sm font-medium mb-1">Date</label>
+        <label className="block text-sm font-medium mb-1 text-gray-700">Date</label>
         <input
           type="date"
           value={meetingDate}
           onChange={(e) => setMeetingDate(e.target.value)}
-          className="border rounded px-3 py-2"
+          className="border rounded px-3 py-2 text-gray-900 bg-white"
+          suppressHydrationWarning={true}
         />
       </div>
+
+      {/* Tags Input Block */}
       <div>
-        <label className="block text-sm font-medium mb-1">Notes</label>
+        <label className="block text-sm font-medium mb-1 text-gray-700">Tags</label>
+        <div className="flex flex-wrap gap-2 mb-2">
+          {tags.map((tag, idx) => (
+            <span
+              key={idx}
+              className="bg-blue-100 text-blue-800 text-xs px-2.5 py-1 rounded-full font-medium flex items-center gap-1"
+            >
+              #{tag}
+              <button
+                type="button"
+                onClick={() => removeTag(idx)}
+                className="text-blue-500 hover:text-blue-700 font-bold focus:outline-none"
+              >
+                &times;
+              </button>
+            </span>
+          ))}
+        </div>
+        <input
+          type="text"
+          value={tagInput}
+          onChange={handleTagInputChange}
+          onKeyDown={handleKeyDown}
+          onBlur={handleTagInputBlur}
+          placeholder="Type tag and press Enter or comma"
+          className="w-full border rounded px-3 py-2 text-gray-900 bg-white"
+        />
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium mb-1 text-gray-700">Notes</label>
         <textarea
           value={body}
           onChange={(e) => setBody(e.target.value)}
           rows={10}
-          className="w-full border rounded px-3 py-2"
+          required
+          className="w-full border rounded px-3 py-2 text-gray-900 bg-white"
         />
       </div>
+
       <button
         type="submit"
         disabled={submitting}
-        className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
+        className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50 transition-colors"
       >
         {submitting ? 'Creating...' : 'Create'}
       </button>

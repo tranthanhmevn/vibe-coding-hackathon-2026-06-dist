@@ -144,3 +144,7 @@ vite.config.ts.timestamp-*
 
 # Claude Code local settings (per-developer)
 .claude/settings.local.json
+
+# Agent workspace files
+.agents/
+
