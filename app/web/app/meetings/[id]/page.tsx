@@ -87,6 +87,17 @@ export default function MeetingDetailPage() {
 
   return (
     <div className="bg-white rounded shadow p-6">
+      <div className="mb-4">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 transition-colors duration-150 group font-medium"
+        >
+          <svg className="w-4 h-4 transform group-hover:-translate-x-0.5 transition-transform duration-150" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>Back to Meetings</span>
+        </Link>
+      </div>
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-semibold">{meeting.title}</h1>
         <div className="flex gap-2 items-center">
