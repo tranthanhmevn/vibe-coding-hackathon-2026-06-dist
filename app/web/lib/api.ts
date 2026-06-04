@@ -49,5 +49,9 @@ export async function deleteMeeting(id: string): Promise<void> {
 }
 
 export function formatDate(isoString: string): string {
-  return new Date(isoString).toISOString().slice(0, 10)
+  const date = new Date(isoString)
+  const yyyy = date.getFullYear()
+  const mm = String(date.getMonth() + 1).padStart(2, '0')
+  const dd = String(date.getDate()).padStart(2, '0')
+  return isNaN(date.getTime()) ? "" : yyyy + "-" + mm + "-" + dd
 }
