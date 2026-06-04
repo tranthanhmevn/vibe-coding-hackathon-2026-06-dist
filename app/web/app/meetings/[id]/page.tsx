@@ -55,8 +55,22 @@ export default function MeetingDetailPage() {
           </button>
         </div>
       </div>
-      <div className="text-sm text-gray-500 mb-6">
-        {formatDate(meeting.meetingDate)}
+      <div className="flex flex-col gap-2 mb-6">
+        <div className="text-sm text-gray-500">
+          {formatDate(meeting.meetingDate)}
+        </div>
+        {meeting.tags && meeting.tags.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {meeting.tags.map((tag) => (
+              <span
+                key={tag}
+                className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100/70"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
       <div className="whitespace-pre-wrap">{meeting.body}</div>
 
